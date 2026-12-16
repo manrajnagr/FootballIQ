@@ -1,0 +1,56 @@
+name: Verify FootballIQ
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      AWS_EC2_METADATA_DISABLED: "true"
+      FIQ_USE_S3: "0"
+      FOOTBALL_DATA_TOKEN: ""
+      STREAMLIT_BROWSER_GATHER_USAGE_STATS: "false"
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Install runtime only
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip check
+      - name: Check release files and start without secrets
+        run: |
+          python scripts/check_release.py
+          python -m streamlit run app.py --server.headless true --server.address 127.0.0.1 --server.port 8501 &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true' EXIT
+          curl --fail --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:8501/_stcore/health
+      - name: Run offline tests on the shipped data
+        run: |
+          python -m pip install -r requirements-dev.txt
+          python -m pip check
+          ruff check .
+          ruff format --check .
+          python -m pytest -q
+      - name: Reproduce training in the disposable runner
+        run: |
+          python scripts/train_model.py
+          python -m pytest -q tests/test_pipeline.py tests/test_release.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: footballiq-model
+          path: |
+            artifacts/model.json
+            artifacts/metrics.json
+            artifacts/predictions.csv
+          retention-days: 7

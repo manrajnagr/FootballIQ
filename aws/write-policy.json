@@ -1,0 +1,8 @@
+{
+ "Version":"2012-10-17",
+ "Statement":[
+ {"Effect":"Allow","Action":"s3:PutObject","Resource":[
+ "arn:aws:s3:::REPLACE_BUCKET/latest/PL.json","arn:aws:s3:::REPLACE_BUCKET/latest/FL1.json","arn:aws:s3:::REPLACE_BUCKET/latest/BL1.json","arn:aws:s3:::REPLACE_BUCKET/latest/PD.json","arn:aws:s3:::REPLACE_BUCKET/latest/SA.json"]},
+ {"Effect":"Allow","Action":["logs:CreateLogStream","logs:PutLogEvents"],"Resource":"arn:aws:logs:REGION:ACCOUNT:log-group:/aws/lambda/footballiq-refresh:*"}
+ ]
+}

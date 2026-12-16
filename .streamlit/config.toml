@@ -1,0 +1,16 @@
+[theme]
+base="dark"
+primaryColor="#80DB98"
+backgroundColor="#111314"
+secondaryBackgroundColor="#232627"
+textColor="#F2F3F1"
+
+[client]
+showErrorDetails="none"
+toolbarMode="minimal"
+
+[browser]
+gatherUsageStats=false
+
+[server]
+headless = true

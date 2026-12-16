@@ -1,0 +1,14 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "FootballIQ",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "streamlit",
+      "cwd": "${workspaceFolder}",
+      "args": ["run", "app.py", "--server.address", "127.0.0.1", "--server.port", "8506"],
+      "console": "integratedTerminal"
+    }
+  ]
+}
