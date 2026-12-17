@@ -68,6 +68,10 @@ FOOTBALL_DATA_TOKEN = "<replace privately>"
 
 No AWS keys are required for the standard app. The optional S3 reader uses boto3's credential chain. Configure read-only access to the five snapshot objects only after approval. Never ship a local AWS profile or long-lived credentials. See [AWS.md](AWS.md) for the separate writer and permissions.
 
+When the token and snapshot are absent, selecting the current European season requests [OpenFootball](https://github.com/openfootball/football.json) (CC0). The table uses only recorded results with kickoff times. It can lag significantly and excludes points deductions. Fixtures without a time are omitted. The coverage warning applies to forecasts too. Set the token at the top level in Streamlit Community Cloud under **Manage app → Settings → Secrets** and restart to get the authenticated feed.
+
+Club artwork uses the [source catalog](../src/crests.json). Each PNG is a Wikimedia Commons thumbnail of a logo marked public domain for simple shapes or lettering. Trademarks remain with the clubs. These identifiers can reflect current branding even in older matches. Keep static serving enabled and the case of filenames intact. Only public files belong in the static directory. Unreviewed provider URLs are excluded even if a feed supplies them. [Provider terms, section 9.2](https://www.football-data.org/about) require separate consent. Only add approved artwork with documented provenance.
+
 ## 4. Acceptance checks after a future release
 
 1. Start without secrets. Open Premier League 2025/26 and check the 20-club table. Compare clubs and switch to Model report. Confirm 1,606 test games and 47.45% accuracy.

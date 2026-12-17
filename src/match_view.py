@@ -6,6 +6,7 @@ from html import escape
 import pandas as pd
 import streamlit as st
 
+from src.crests import resolve
 from src.match_data import RICH, attempt, dense, identity, index, summary
 from src.pitch import formation_html, heatmap
 from src.standings_zones import crest_html, safe_image_url
@@ -249,7 +250,8 @@ def details(g: dict, league: str, year: int, zone: str, past: bool, rows: pd.Dat
     score = f"{int(g['Home goals'])} – {int(g['Away goals'])}" if g["Status"] == "FT" else "vs"
 
     def club(k):
-        return f"<div>{crest_html(g.get(k + ' crest') or d.get('crests', {}).get(k.lower()), g[k], 52)}<strong>{escape(g[k])}</strong></div>"
+        url = resolve(league, g[k], g.get(k + " crest"), d.get("crests", {}).get(k.lower()))
+        return f"<div>{crest_html(url, g[k], 52)}<strong>{escape(g[k])}</strong></div>"
 
     st.html(
         f'<div class="clash">{club("Home")}<div><small>{escape(league)} · {season}</small><b>{score}</b><small>{stamp}</small></div>{club("Away")}</div>'

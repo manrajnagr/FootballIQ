@@ -9,7 +9,7 @@ from src.analytics import perspectives
 from src.config import LEAGUES
 from src.fixtures_ui import TIMEZONES, matches_for_view
 from src.match_view import close, details, match_list, select
-from src.services import ROOT, history, load, setting
+from src.services import ROOT, FeedError, history, load, setting
 
 st.set_page_config(page_title="FootballIQ", layout="wide")
 
@@ -46,15 +46,21 @@ def main() -> None:
     past = league != "MLS" and year != current
     try:
         table, games, source = load(league, year, current, token, bucket)
-    except (RuntimeError, OSError, ValueError):
+    except (RuntimeError, OSError, ValueError) as exc:
         st.warning(
-            "Competition data unavailable. Try a European archive season or check your provider configuration."
+            str(exc)
+            if isinstance(exc, FeedError)
+            else "Competition data unavailable. Try an archive season."
         )
         try:
             views.report()
         except (OSError, ValueError, KeyError):
             st.info("Model files unavailable.")
         return
+    if not past and source.startswith("OpenFootball"):
+        st.warning(
+            f"{source}. Kickoffs may change. Only timed fixtures are listed. Configure FOOTBALL_DATA_TOKEN in Streamlit Secrets for the live feed."
+        )
     teams = sorted(
         set(table.get("Team", [])) | set(games.get("Home", [])) | set(games.get("Away", []))
     )
@@ -106,14 +112,9 @@ def main() -> None:
         return
     finished = len(rows) // 2
     scheduled = len(matches_for_view(games, "upcoming", limit=len(games)))
-    badge = (
-        f'<img alt="" src="https://crests.football-data.org/{LEAGUES[league]["id"]}.png">'
-        if league != "MLS" and not past
-        else ""
-    )
     future = f"<span><b>{scheduled}</b> upcoming</span>" if not past else ""
     st.html(f"""<div class="mast">
-      <div class="league">{badge}<div><h1>{escape(league)}</h1><small>{label(year)}{" archive" if past else ""}</small></div></div>
+      <div class="league"><div><h1>{escape(league)}</h1><small>{label(year)}{" archive" if past else ""}</small></div></div>
       <div class="figures"><span><b>{len(teams)}</b> clubs</span><span><b>{finished}</b> played</span><span><b>{int(rows.GF.sum())}</b> goals</span>{future}</div>
     </div>""")
     if past and finished != len(teams) * (len(teams) - 1):

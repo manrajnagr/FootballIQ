@@ -15,7 +15,9 @@ ESPN_SCOREBOARD = f"{ESPN_SOCCER}/usa.1/scoreboard"
 
 
 class FootballAPIError(RuntimeError):
-    pass
+    def __init__(self, message, status=None):
+        super().__init__(message)
+        self.status = status
 
 
 def fetch_json(url, *, params=None, headers=None):
@@ -28,7 +30,7 @@ def fetch_json(url, *, params=None, headers=None):
         if response.status_code == 429:
             wait = response.headers.get("X-RequestCounter-Reset", "60")
             raise FootballAPIError(
-                f"API rate limit reached; wait about {wait} seconds before retrying"
+                f"API rate limit reached; wait about {wait} seconds before retrying", 429
             )
         response.raise_for_status()
         payload = response.json()
@@ -38,7 +40,7 @@ def fetch_json(url, *, params=None, headers=None):
         code = exc.response.status_code if exc.response is not None else "unknown"
         # Never put the request headers, tokens or the full response in the UI.
         raise FootballAPIError(
-            f"Provider returned HTTP {code}. Check API access and league coverage"
+            f"Provider returned HTTP {code}. Check API access and league coverage", code
         ) from exc
     except (requests.RequestException, ValueError) as exc:
         raise FootballAPIError(f"Provider request failed: {type(exc).__name__}") from exc

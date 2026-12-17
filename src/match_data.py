@@ -10,7 +10,7 @@ from datetime import timedelta
 import requests
 import streamlit as st
 
-from src.api import ESPN_SOCCER, fetch_json
+from src.api import ESPN_SOCCER, _espn_logo, fetch_json
 
 CODES = {
     "Premier League": "eng.1",
@@ -240,7 +240,7 @@ def parse_summary(data: dict) -> dict:
     info = data.get("gameInfo") or {}
     people = [p for side in sides.values() for p in side["players"]]
     return dict(
-        crests={t["homeAway"]: t["team"].get("logo") for t in teams},
+        crests={t["homeAway"]: _espn_logo(t["team"]) for t in teams},
         sides=sides,
         stats=stats,
         timeline=events,

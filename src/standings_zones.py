@@ -5,6 +5,7 @@ Actual UCL performance berths, domestic cups, and title winners can change acces
 """
 
 import math
+import re
 from html import escape
 from urllib.parse import urlsplit
 
@@ -57,6 +58,8 @@ def safe_image_url(value):
     """Restrict externally provided crest image links to known football image CDNs."""
     if not isinstance(value, str):
         return ""
+    if re.fullmatch(r"app/static/crests/[0-9a-f]{14}\.png", value):
+        return value
     try:
         u = urlsplit(value.strip())
         host = (u.hostname or "").lower()
